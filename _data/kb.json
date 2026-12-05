@@ -1,0 +1,12 @@
+{
+  "name": "my-linux-notes",
+  "subject": "Linux",
+  "owner_org": "Linux Foundation・各ディストリビューションの開発元",
+  "support_name": "Linux man-pages",
+  "support_url": "https://man7.org/linux/man-pages/",
+  "description": "Linux について学んだことをまとめた、自分用の非公式な学習ノート",
+  "github": "haya256/my-linux-notes",
+  "author": "haya256",
+  "template_repo": "haya256/my-notes-template",
+  "is_template": false
+}

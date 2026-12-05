@@ -1,0 +1,28 @@
+# エディタ・OSの一時ファイル
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+
+# Jekyll をローカルで動かしたとき
+_site/
+.jekyll-cache/
+.sass-cache/
+Gemfile.lock
+vendor/
+
+# 非公開の記事(GitHub に出さない。KB_GUIDE.md の「公開と非公開」)
+private/
+
+# PMO管理ディレクトリ（非公開）
+pmo/
+
+# 設定ファイル（非公開）
+config/
+
+# ユーザーデータ（非公開）
+data/

@@ -1,0 +1,41 @@
+---
+layout: default
+---
+{%- comment -%}
+記事(docs/*.md)用のレイアウト。frontmatter の確認日・確認方法・外部サービスを本文の上に、参考を本文の下に出す。
+{%- endcomment -%}
+<div class="note-meta">
+  <span class="label label-grey">確認日 {{ page.checked | date: "%Y-%m-%d" }}</span>
+  {%- comment -%}「自分で確認」は著作権者(site.data.kb.author)が自分で確かめたもの。以前の値(実機 / 一部実機)も同じに出す{%- endcomment -%}
+  {%- if page.verified == "自分で確認" or page.verified == "実機" %}
+  <span class="label label-green">自分で確認</span>
+  {%- elsif page.verified == "一部自分で確認" or page.verified == "一部実機" %}
+  <span class="label label-yellow">一部だけ自分で確認</span>
+  {%- else %}
+  <span class="label label-red">自分では未確認</span>
+  {%- endif %}
+  {%- if page.thirdparty and page.thirdparty.size > 0 %}
+  <span class="label label-purple">外部サービス: {{ page.thirdparty | join: "、" }}</span>
+  {%- endif %}
+</div>
+
+{{ content }}
+
+{%- if page.source %}
+<hr>
+<section class="note-sources">
+  <h2 id="sources">参考</h2>
+  {%- assign kind = page.source | jsonify | slice: 0 %}
+  {%- if kind == "[" %}{% assign sources = page.source %}{% else %}{% assign sources = page.source | split: "\u0000" %}{% endif %}
+  <ul>
+  {%- for item in sources %}
+    {%- assign first = item | split: " " | first %}
+    {%- if first contains "://" %}
+    <li><a href="{{ first }}" target="_blank" rel="noopener">{{ first | escape }}</a>{{ item | remove_first: first | escape }}</li>
+    {%- else %}
+    <li>{{ item | escape }}</li>
+    {%- endif %}
+  {%- endfor %}
+  </ul>
+</section>
+{%- endif %}
