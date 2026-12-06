@@ -4,11 +4,11 @@ nav_order: 1
 summary: 履歴の見方・呼び出し方(!! や Ctrl+R)、メモリとファイルのしくみ、複数ターミナル、消し方とハンズオン
 keywords: [history, 履歴, コマンド履歴, bash, .bash_history, "!!", "!-2", "!文字列", Ctrl+R, reverse-i-search, HISTSIZE, HISTFILESIZE, HISTFILE, HISTCONTROL, ignoreboth, ignorespace, HISTTIMEFORMAT, histappend, PROMPT_COMMAND, history -a, history -n, history -d, history -c, history -w, history -r, 履歴の番号, 切りつめ, 消えた, 複数のターミナル, 終了した順, --norc, .bashrc, ハンズオン]
 checked: 2026-12-06
-verified: 未確認
+verified: 一部自分で確認
 thirdparty: []
 source:
   - AI(Claude)が試した(GNU bash 5.3.9、Ubuntu 26.04.1 LTS、WSL2)。Ctrl+R は AI は試していない
-  - 「手を動かして確かめる」の2つのハンズオンは、haya256 が実行した結果
+  - 「手を動かして確かめる」の2つのハンズオンは、haya256 が自分で確認(2026-12-06)。それ以外は自分では未確認
   - https://www.gnu.org/software/bash/manual/html_node/Bash-History-Facilities.html
   - https://www.gnu.org/software/bash/manual/html_node/Bash-History-Builtins.html
   - https://www.gnu.org/software/bash/manual/html_node/History-Interaction.html
