@@ -1,14 +1,14 @@
 ---
 title: history でコマンドの履歴を使う
 nav_order: 1
-summary: 履歴の見方・呼び出し方(!! や Ctrl+R)、メモリとファイルのしくみ、複数ターミナル、消し方とハンズオン
-keywords: [history, 履歴, コマンド履歴, bash, .bash_history, "!!", "!-2", "!文字列", Ctrl+R, reverse-i-search, HISTSIZE, HISTFILESIZE, HISTFILE, HISTCONTROL, ignoreboth, ignorespace, HISTTIMEFORMAT, histappend, PROMPT_COMMAND, history -a, history -n, history -d, history -c, history -w, history -r, 履歴の番号, 切りつめ, 消えた, 複数のターミナル, 終了した順, --norc, .bashrc, ハンズオン]
+summary: 履歴の見方・呼び出し方(!! や Ctrl+R)、メモリとファイルのしくみ、複数ターミナル、消し方
+keywords: [history, 履歴, コマンド履歴, bash, .bash_history, "!!", "!-2", "!文字列", Ctrl+R, reverse-i-search, HISTSIZE, HISTFILESIZE, HISTFILE, HISTCONTROL, ignoreboth, ignorespace, HISTTIMEFORMAT, histappend, PROMPT_COMMAND, history -a, history -n, history -d, history -c, history -w, history -r, 履歴の番号, 切りつめ, 消えた, 複数のターミナル, 終了した順, --norc, .bashrc]
 checked: 2026-12-06
 verified: 一部自分で確認
 thirdparty: []
 source:
   - AI(Claude)が試した(GNU bash 5.3.9、Ubuntu 26.04.1 LTS、WSL2)。Ctrl+R は AI は試していない
-  - 「手を動かして確かめる」の2つのハンズオンは、haya256 が自分で確認(2026-12-06)。それ以外は自分では未確認
+  - 本文で「(自分で確認)」と書いたところは、haya256 が自分で確認(2026-12-06)。それ以外は自分では未確認
   - https://www.gnu.org/software/bash/manual/html_node/Bash-History-Facilities.html
   - https://www.gnu.org/software/bash/manual/html_node/Bash-History-Builtins.html
   - https://www.gnu.org/software/bash/manual/html_node/History-Interaction.html
@@ -92,9 +92,12 @@ bash の終了時  :メモリに増えた分を、ファイルの末尾に足す
 | `HISTFILESIZE` | ファイルに残す行数 | `2000` | `HISTSIZE` と同じ |
 | `HISTFILE` | ファイルの場所 | (書いていない) | `~/.bash_history` |
 
-- 上限を超えると、**古い行から捨てられる**
-- ファイルは、bash の**起動時と終了時**に `HISTFILESIZE` の行数まで切りつめられる
+- 上限を超えると、**古い行から捨てられる**(自分で確認)
+- ファイルは、bash の**起動時と終了時**に `HISTFILESIZE` の行数まで切りつめられる(自分で確認)
+- `HISTFILESIZE` を指定しないと、`HISTSIZE` と同じ値になる(自分で確認)
 - `~/.bashrc` を読まない bash(`bash --norc` など)では、どちらの上限も 500 になる。そのため、`~/.bash_history` を使ったまま `bash --norc` を起動すると、**起動しただけでファイルが 500 行に切りつめられる**(下の「メモ」に、実際に起きたことを書いた)
+- `HISTSIZE=3 bash` のように bash の前に書いた変数も、起動した bash が `~/.bashrc` を読むと、そこにある値(`HISTSIZE=1000`)で**上書きされる**(自分で確認)。`~/.bashrc` に書かれていない `HISTFILE` は、指定したまま使われる(自分で確認)
+- 試しに上限を変えるときは、ふだんの `~/.bash_history` が切りつめられないよう、`HISTFILE=/tmp/h.txt HISTSIZE=3 bash --norc` のように、**起動する前に**別のファイルを指定する
 
 ✅ ステップ2のまとめ:上限を超えた古い行は、メモリでもファイルでも捨てられる
 
@@ -103,7 +106,7 @@ bash の終了時  :メモリに増えた分を、ファイルの末尾に足す
 ふだんのターミナルで `history` を打つと、`1〜1000` ではなく `8〜1007` のように表示されることがある。
 
 - 履歴の番号は、その bash がメモリに入れた行に付けていく**通し番号**
-- メモリの上限を超えて古い行が捨てられても、残った行の番号はそのまま
+- メモリの上限を超えて古い行が捨てられても、残った行の番号はそのまま(自分で確認)
 - `8〜1007` なら、起動時にファイルから 1000 行を読み(1〜1000)、7つ打った(1001〜1007)ので、古い7行(1〜7)が捨てられた、ということ。`history | wc -l` は 1000 になる
 
 番号はターミナルごと・そのときごとに違う。`!番号` を使うときは、そのターミナルの `history` で番号を見てから使う。
@@ -185,81 +188,13 @@ AI が同じように確かめると、`A1 → B1 → A2 → B2` の順に並ん
 
 > **注意**:消すためのコマンドに、消したい文字列を書かない。`sed -i '/mypassword/d' ~/.bash_history` と打つと、この行がパスワードごと履歴に残る。エディタで消すか、先頭に空白を入れて打つ
 
-## 手を動かして確かめる
-
-ふだんの `~/.bash_history` を使わないように、**`bash` の前に `HISTFILE=/tmp/h.txt` を書く**。変数を `bash` の前に書くと、その bash の起動前から設定される。
-
-### ハンズオン1:`~/.bashrc` が変数を上書きする
-
-```bash
-HISTFILE=/tmp/h.txt HISTSIZE=3 bash
-echo a
-echo b
-echo c
-echo d
-history
-exit
-cat /tmp/h.txt
-```
-
-`HISTSIZE=3` にしたのに、`history` は `echo a` から全部出る(haya256 が試した結果):
-
-```
-    1  echo a
-    2  echo b
-    3  echo c
-    4  echo d
-    5  history
-```
-
-起動した bash が `~/.bashrc` を読み、そこにある `HISTSIZE=1000` で **3 が上書きされた**ため。`HISTFILE` は `~/.bashrc` に書かれていないので、`/tmp/h.txt` のまま使われた。
-
-✅ bash の前に書いた変数も、`~/.bashrc` に同じ変数があると上書きされる
-
-### ハンズオン2:起動しただけでファイルが切りつめられる
-
-ハンズオン1のあと(`/tmp/h.txt` が6行ある状態)で、`--norc`(`~/.bashrc` を読まない)を付けて起動する。
-
-```bash
-cat /tmp/h.txt                            # 起動前:6行
-HISTFILE=/tmp/h.txt HISTSIZE=3 bash --norc
-history
-exit
-cat /tmp/h.txt
-```
-
-結果(haya256 が試した結果):
-
-```
-bash-5.3$ history
-    2  history
-    3  exit
-    4  history
-bash-5.3$ exit
-$ cat /tmp/h.txt
-exit
-history
-exit
-```
-
-何が起きたか:
-
-| とき | ファイル | メモリ |
-|---|---|---|
-| 起動前 | `echo a`〜`echo d`・`history`・`exit` の6行 | |
-| 起動時 | `HISTFILESIZE`(指定がないので `HISTSIZE` と同じ 3)で、**最後の3行に切りつめ**:`echo d`・`history`・`exit` | その3行を読む(1〜3番) |
-| `history` を打つ | | 4番が増え、上限3なので1番(`echo d`)が捨てられる → 2〜4番 |
-| 終了時 | この bash で打った `history`・`exit` を足して5行 → 最後の3行に切りつめ | |
-
-✅ ファイルの切りつめは、起動時と終了時の2回起きる。`~/.bash_history` が 500 行に切りつめられた事故(下の「メモ」)も、これと同じしくみ
-
 ## メモ
 
 ### 履歴ファイルが切りつめられた(実際に起きたこと)
 
 2026-12-06、この記事のために AI(Claude)が `bash --norc -i` を起動して試したところ、`~/.bash_history` が**500行に切りつめられた**。
 
-- `~/.bashrc` を読まない bash では `HISTFILESIZE` が既定の 500 になり、起動時にファイルが切りつめられた(ハンズオン2と同じ)
+- `~/.bashrc` を読まない bash では `HISTFILESIZE` が既定の 500 になり、起動時にファイルが切りつめられた(ステップ2)
 - AI は起動したあとで `HISTFILE` を一時ファイルに変えたが、切りつめは起動時に起きるので間に合わなかった
 - 閉じていなかった別のターミナルで `history -w ~/bash_history_recovered` を実行し、そのメモリにあった 1000 行を書き出して、消えた行のうち 501 行を取りもどした
 - メモリには 1000 行までしか入らないので、それより古い行(最大 999 行)は取りもどせていない可能性がある
