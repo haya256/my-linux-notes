@@ -3,6 +3,7 @@ layout: default
 ---
 {%- comment -%}
 記事(docs/*.md)用のレイアウト。frontmatter の確認日・確認方法・外部サービスを本文の上に、参考を本文の下に出す。
+タイトル(h1)の直後に、h2・h3 の目次をたたんだ形で出す。
 {%- endcomment -%}
 <div class="note-meta">
   <span class="label label-grey">確認日 {{ page.checked | date: "%Y-%m-%d" }}</span>
@@ -19,7 +20,58 @@ layout: default
   {%- endif %}
 </div>
 
+{%- comment -%}
+ページ内の目次。本文(content)の h2・h3 のうち id を持つもの(kramdown が付ける)を、h1 の直後に、たたんだ形(details)で出す。
+JavaScript もプラグインも使わず、本文の HTML を "<h" で区切って読む。見出しが2つ未満なら出さない。
+{%- endcomment -%}
+{%- assign toc_items = "" %}
+{%- assign toc_count = 0 %}
+{%- assign toc_h2_open = false %}
+{%- assign toc_h3_open = false %}
+{%- assign toc_chunks = content | split: "<h" %}
+{%- for chunk in toc_chunks %}
+  {%- assign lvl = chunk | slice: 0 %}
+  {%- unless lvl == "2" or lvl == "3" %}{% continue %}{% endunless %}
+  {%- assign tag = chunk | split: ">" | first %}
+  {%- unless tag contains 'id="' %}{% continue %}{% endunless %}
+  {%- assign hid = tag | split: 'id="' | last | split: '"' | first %}
+  {%- assign closer = "</h" | append: lvl %}
+  {%- assign text = chunk | remove_first: tag | remove_first: ">" | split: closer | first | strip_html | strip %}
+  {%- if text == "" %}{% continue %}{% endif %}
+  {%- capture link %}<a href="#{{ hid }}">{{ text }}</a>{% endcapture %}
+  {%- if lvl == "2" %}
+    {%- if toc_h3_open %}{% assign toc_items = toc_items | append: "</ul>" %}{% assign toc_h3_open = false %}{% endif %}
+    {%- if toc_h2_open %}{% assign toc_items = toc_items | append: "</li>" %}{% endif %}
+    {%- assign toc_items = toc_items | append: "<li>" | append: link %}
+    {%- assign toc_h2_open = true %}
+  {%- else %}
+    {%- unless toc_h3_open %}{% assign toc_items = toc_items | append: "<ul>" %}{% assign toc_h3_open = true %}{% endunless %}
+    {%- assign toc_items = toc_items | append: "<li>" | append: link | append: "</li>" %}
+  {%- endif %}
+  {%- assign toc_count = toc_count | plus: 1 %}
+{%- endfor %}
+{%- if toc_h3_open %}{% assign toc_items = toc_items | append: "</ul>" %}{% endif %}
+{%- if toc_h2_open %}{% assign toc_items = toc_items | append: "</li>" %}{% endif %}
+
+{%- if toc_count >= 2 %}
+  {%- capture toc_html %}
+<details class="note-toc">
+  <summary>目次</summary>
+  <ul>{{ toc_items }}</ul>
+</details>
+  {%- endcapture %}
+  {%- if content contains "</h1>" %}
+    {%- assign toc_head = content | split: "</h1>" | first | append: "</h1>" %}
+{{ toc_head }}
+{{ toc_html }}
+{{ content | remove_first: toc_head }}
+  {%- else %}
+{{ toc_html }}
 {{ content }}
+  {%- endif %}
+{%- else %}
+{{ content }}
+{%- endif %}
 
 {%- if page.source %}
 <hr>

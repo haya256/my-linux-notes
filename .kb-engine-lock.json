@@ -2,16 +2,16 @@
   "_説明": "notes.py update が書く。手で直さない。取りこんだテンプレートの版と、共通の部分の中身(sha256)の記録",
   "template": "haya256/my-notes-template",
   "source": "haya256/my-notes-template",
-  "commit": "3b572f00d370769bb24459ad2259e8ca6038ab79",
+  "commit": "d96549e937656bc14fe7e8dc1d915c99f116d58a",
   "updated": "2026-12-06",
   "files": {
     "notes.py": "cd021b12135df0e933ee2486a4ba1375cbd7f078159ec4097749dcbdb0f19605",
-    "KB_GUIDE.md": "cb410101518a26457377dea078c7864c8baa43fc8d970a16c08324c6f5d0d3a6",
+    "KB_GUIDE.md": "dac30f627ba191f9d5c78ac0497e0f409542791fd726686720be052ae946b7cb",
     "kb-engine.json": "34d900588d49f8522daae77c6048693de684f48883da945b2a70aad733079d8a",
     "docs/_template.md": "8205fbb1ba17ea11aaa2b626171f386d225801f1e37a0fea864993a7c0efd65b",
-    "_layouts/article.html": "a177455c45fdc0c668aa09ede6a02c1d408ff823e3c3cf9f4045173010341bb7",
+    "_layouts/article.html": "42a017c71cee0c01ee4a2a3dec9b85f575652e84449f60c41bdf6638779146ee",
     "_includes/footer_custom.html": "5ba1626aeb6eff50a35083376e48c9c2bc8c1a1114ff48697bb3d548fe0a2868",
-    "_includes/head_custom.html": "c7f71d06f12df0daed3334094d83a3cb329436fc4f1c1748be79aed6b5094aa2",
+    "_includes/head_custom.html": "99ea8245f4afef809e03821bcf8a428661081cdafadc2ae791b5c7fb8ac457a4",
     "_includes/lunr/custom-index.js": "cf2c1126d640f321f6f605e6fb77cbb2b4fa90836a6ba24d4951296418e48609"
   }
 }
