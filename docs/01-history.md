@@ -2,7 +2,7 @@
 title: history でコマンドの履歴を使う
 nav_order: 1
 summary: 履歴の見方・呼び出し方(!! や Ctrl+R)、メモリとファイルのしくみ、複数ターミナル、消し方
-keywords: [history, 履歴, コマンド履歴, bash, .bash_history, "!!", "!-2", "!文字列", Ctrl+R, reverse-i-search, HISTSIZE, HISTFILESIZE, HISTFILE, HISTCONTROL, ignoreboth, ignorespace, HISTTIMEFORMAT, histappend, PROMPT_COMMAND, history -a, history -n, history -d, history -c, history -w, history -r, 履歴の番号, 切りつめ, 消えた, 複数のターミナル, 終了した順, --norc, .bashrc]
+keywords: [history, 履歴, コマンド履歴, bash, .bash_history, "!!", "!-2", "!文字列", Ctrl+R, reverse-i-search, HISTSIZE, HISTFILESIZE, HISTFILE, HISTCONTROL, ignoreboth, ignorespace, HISTTIMEFORMAT, histappend, PROMPT_COMMAND, history -a, history -n, history -d, history -c, history -w, history -r, 履歴の番号, 切りつめ, 消えた, 複数のターミナル, 終了した順, --norc, .bashrc, Mac, macOS, zsh, .zsh_history, SAVEHIST, fc -l, 16件]
 checked: 2026-12-06
 verified: 一部自分で確認
 thirdparty: []
@@ -13,6 +13,8 @@ source:
   - https://www.gnu.org/software/bash/manual/html_node/Bash-History-Builtins.html
   - https://www.gnu.org/software/bash/manual/html_node/History-Interaction.html
   - https://man7.org/linux/man-pages/man1/bash.1.html
+  - https://zsh.sourceforge.io/Doc/Release/Shell-Builtin-Commands.html
+  - https://zsh.sourceforge.io/Doc/Release/Parameters.html
 ---
 
 # history でコマンドの履歴を使う
@@ -188,6 +190,26 @@ AI が同じように確かめると、`A1 → B1 → A2 → B2` の順に並ん
 
 > **注意**:消すためのコマンドに、消したい文字列を書かない。`sed -i '/mypassword/d' ~/.bash_history` と打つと、この行がパスワードごと履歴に残る。エディタで消すか、先頭に空白を入れて打つ
 
+## 参考:Mac(zsh)の場合
+
+> Linux の話ではないので、参考として書く。Mac で試していない(**未確認**)。zsh の説明書と、macOS の初期設定についての AI(Claude)の知識にもとづく
+
+Mac の標準のシェルは bash ではなく **zsh**(macOS Catalina から)。メモリとファイルの2か所にあること、上限を超えた古い行が捨てられること、`↑`・`Ctrl+R`・`!!` で呼び出せることは同じ。違うのは、`history` の表示のしかたと変数の名前。
+
+| | bash(Linux) | zsh(Mac) |
+|---|---|---|
+| `history` だけ | メモリにある分を全部(最大 `HISTSIZE` 件) | **最後の 16 件**(`history` は `fc -l` と同じで、範囲を指定しないと 16 件) |
+| `history 5` | 最後の 5 件 | **5番から最後まで** |
+| 全部見る | `history` | `history 1` |
+| 最後の 50 件 | `history 50` | `history -50` |
+| メモリの上限 | `HISTSIZE` | `HISTSIZE`(macOS の `/etc/zshrc` では 2000) |
+| ファイルの上限 | `HISTFILESIZE` | **`SAVEHIST`**(macOS の `/etc/zshrc` では 1000) |
+| ファイル | `~/.bash_history` | `~/.zsh_history` |
+
+- 同じ `history 5` でも、bash と zsh で意味が違う。番号や件数を指定するより、`Ctrl+R` で探すほうが、どちらでも同じように使える
+- Mac の「ターミナル」アプリは、ウインドウ・タブごとに履歴を分けて保存するしくみ(`~/.zsh_sessions/`)を持っていて、ふつうの zsh とは保存のされ方が少し違うことがある
+- Mac で確かめるとき:`history | wc -l`(16 になるか)、`echo $HISTSIZE $SAVEHIST`(初期値)
+
 ## メモ
 
 ### 履歴ファイルが切りつめられた(実際に起きたこと)
@@ -203,4 +225,4 @@ AI が同じように確かめると、`A1 → B1 → A2 → B2` の順に並ん
 
 - `history` は bash の**組み込みコマンド**(シェルの機能)。`help history` か `man bash` の「HISTORY」で調べる(`man history` だと、プログラマー向けの readline の説明書(`history(3)`)が開くことがある)
 - 履歴ファイルには、打ったコマンドがそのまま残る。人に画面を見せたり、ファイルを共有したりするときは気をつける
-- 動かしたのは bash だけ。zsh など、ほかのシェルでは変数の名前やファイル(`~/.zsh_history` など)が違う(未確認)
+- 動かしたのは bash だけ。zsh については上の「参考:Mac(zsh)の場合」(未確認)
