@@ -1,8 +1,8 @@
 ---
 title: history でコマンドの履歴を使う
 nav_order: 1
-summary: 履歴の見方・呼び出し方(!! や Ctrl+R)、メモリとファイルのしくみ、複数ターミナル、消し方
-keywords: [history, 履歴, コマンド履歴, bash, .bash_history, "!!", "!-2", "!文字列", Ctrl+R, reverse-i-search, HISTSIZE, HISTFILESIZE, HISTFILE, HISTCONTROL, ignoreboth, ignorespace, HISTTIMEFORMAT, histappend, PROMPT_COMMAND, history -a, history -n, history -d, history -c, history -w, history -r, 履歴の番号, 切りつめ, 消えた, 複数のターミナル, 終了した順, --norc, .bashrc, Mac, macOS, zsh, .zsh_history, SAVEHIST, fc -l, 16件]
+summary: 履歴の見方・呼び出し方(!! や Ctrl+R)、メモリとファイルのしくみ、複数ターミナル、消し方、ほかのシェル(zsh・PowerShell)
+keywords: [history, 履歴, コマンド履歴, bash, .bash_history, "!!", "!-2", "!文字列", Ctrl+R, reverse-i-search, HISTSIZE, HISTFILESIZE, HISTFILE, HISTCONTROL, ignoreboth, ignorespace, HISTTIMEFORMAT, histappend, PROMPT_COMMAND, history -a, history -n, history -d, history -c, history -w, history -r, 履歴の番号, 切りつめ, 消えた, 複数のターミナル, 終了した順, --norc, .bashrc, Mac, macOS, zsh, .zsh_history, SAVEHIST, fc -l, 16件, Readline, GNU History, ZLE, PSReadLine, PowerShell, pwsh, Get-History, ConsoleHost_history.txt, 組み込みコマンド, builtin, type history, bind -p, Ctrl+S, stty -ixon, Alt+.]
 checked: 2026-12-06
 verified: 一部自分で確認
 thirdparty: []
@@ -15,6 +15,9 @@ source:
   - https://man7.org/linux/man-pages/man1/bash.1.html
   - https://zsh.sourceforge.io/Doc/Release/Shell-Builtin-Commands.html
   - https://zsh.sourceforge.io/Doc/Release/Parameters.html
+  - https://www.gnu.org/software/bash/manual/html_node/Command-Line-Editing.html
+  - https://learn.microsoft.com/powershell/module/psreadline/about/about_psreadline
+  - https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-linux
 ---
 
 # history でコマンドの履歴を使う
@@ -69,6 +72,50 @@ hello world
 
 > **注意**:`!` で始まる呼び出しは、確かめずにすぐ実行される。`rm` などを `!rm` で呼ぶのは危ない。不安なときは `Ctrl+R` で探して、中身を見てから Enter を押す
 
+### Ctrl+R は、シェルの行編集の機能
+
+`Ctrl+R` は `history` コマンドの機能ではなく、**シェルがコマンド行を編集するための機能**。`history` を打たなくても、プロンプトでいきなり押せば使える。
+
+- bash では **GNU Readline**(行編集のライブラリ)が担当している。機能名は `reverse-search-history`
+- 探すのは `~/.bash_history`(ファイル)ではなく、**その bash のメモリにある履歴**(「保存のしくみ」のステップ1)。そのため、`history -d` で消した行や、ほかのターミナルで打ったばかりのコマンドは出てこない。探せるのは最後の `HISTSIZE` 件(1000件)まで
+- キーが `Ctrl+R` なのは、エディタの Emacs のキー操作に合わせているため(Emacs で `Ctrl+R` は後ろ向きの検索)。行頭へ移動する `Ctrl+A`、行末へ移動する `Ctrl+E` も同じく Emacs から来ている
+- GNU Readline を使うほかのプログラム(`python3` の対話モード、`psql`、`mysql`、`gdb` など)でも、同じ `Ctrl+R` が使える(未確認)
+
+割り当ての確かめ方(AI は試していない):
+
+```bash
+bind -p | grep reverse-search
+# "\C-r": reverse-search-history
+```
+
+関連するキー:
+
+| キー | やること |
+|---|---|
+| `Ctrl+R` をくり返す | さらに古い候補へ |
+| `Ctrl+S` | 逆向き(新しいほう)へ。多くのターミナルでは、画面の出力を止めるキーに取られていて効かない(`stty -ixon` で使えるようになる)(未確認) |
+| `Ctrl+G` | 検索をやめて、元の行に戻る |
+| `Alt+.` | 直前のコマンドの最後の引数を入れる(これも Readline の機能)(未確認) |
+
+### ほかのシェルでも Ctrl+R は使える(参考)
+
+> 手元で試していない(**未確認**)。AI(Claude)の知識と、各シェルの説明書にもとづく
+
+シェルごとに作りは別だが、どれも `Ctrl+R` で履歴を探せる。番号や件数の指定はシェルによって意味が違う(下の「参考:Mac(zsh)の場合」)ので、迷ったら `Ctrl+R` を使うのが安全。
+
+| シェル | 行編集を担当する部分 | 履歴のファイル |
+|---|---|---|
+| bash | GNU Readline | `~/.bash_history` |
+| zsh(Mac の標準) | ZLE(zsh 独自)。機能名は `history-incremental-search-backward` | `~/.zsh_history` |
+| PowerShell | **PSReadLine**(GNU Readline をお手本に Microsoft が作ったモジュール) | Windows:`%APPDATA%\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt`、Linux・Mac:`~/.local/share/powershell/PSReadLine/ConsoleHost_history.txt` |
+| コマンドプロンプト(`cmd.exe`) | `Ctrl+R` は使えない(かわりに `F7` で履歴の一覧) | なし |
+
+PowerShell について:
+
+- **Linux でも動く**。Windows に最初から入っている Windows PowerShell 5.1 は Windows だけだが、**PowerShell 7**(コマンド名 `pwsh`、オープンソース)は Linux・Mac・Windows で動く。Ubuntu には Microsoft のリポジトリや snap から入れる。Linux のふだんのシェルではなく、入れて `pwsh` と打ったときだけ動く
+- 履歴が2種類ある。`↑`・`Ctrl+R` が使う **PSReadLine の履歴**は、過去のウインドウの分も含み、コマンドを実行するたびにすぐファイルに書かれる。`Get-History`(別名 `history`・`h`)で見える **PowerShell 本体の履歴**は、今のウインドウで打った分だけで、保存されない。そのため「`Ctrl+R` では見つかるのに `history` には出ない」ことがある
+- 履歴のファイルの場所は `(Get-PSReadLineOption).HistorySavePath` で確かめられる
+
 ## 保存のしくみ
 
 ### ステップ1:履歴は「メモリ」と「ファイル」の2か所にある
@@ -84,7 +131,29 @@ bash の起動時  :ファイルを読んで、メモリに入れる
 bash の終了時  :メモリに増えた分を、ファイルの末尾に足す(histappend のとき)
 ```
 
-✅ ステップ1のまとめ:打ったコマンドは、bash を終了するまでファイルには書かれない
+メモリの履歴(履歴リスト)も、`~/.bash_history` も、`history` コマンドも、全部 **bash の中のしくみ**。
+
+```
+bash
+ ├─ 履歴リスト(メモリ。bash では GNU History というライブラリが管理する)
+ ├─ ~/.bash_history(ファイル。起動時に読み、終了時に書く)
+ ├─ history コマンド(リストを見る・消す・ファイルとやりとりする)
+ └─ Readline(Ctrl+R・↑ で、リストを探す・出す)
+```
+
+- `history` コマンドと `Ctrl+R` は、同じ履歴リストを使う別々の機能。`Ctrl+R` は `history` コマンドを通していない。同じリストを見ているので、`history -d` で消すと `Ctrl+R` でも出てこなくなる
+- `history` は、`ls` のような独立したプログラムではなく、**bash の組み込みコマンド**(builtin)。外のプログラムからは bash のメモリを見られないので、bash の中に組みこまれている(`cd` が組み込みなのも、外のプログラムからはシェルの今いるフォルダを変えられないから)
+
+```bash
+$ type history
+history is a shell builtin    ← bash に組みこまれている
+$ type ls
+ls is /usr/bin/ls             ← 独立したプログラム(ファイル)
+```
+
+(`type` の結果は AI が試した)
+
+✅ ステップ1のまとめ:打ったコマンドは、bash を終了するまでファイルには書かれない。履歴のしくみは全部 bash の中にあり、`history` はそれを操作する組み込みコマンド
 
 ### ステップ2:メモリにもファイルにも、行数の上限がある
 
